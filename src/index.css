@@ -1,0 +1,56 @@
+@import "tailwindcss";
+@plugin "frutjam";
+
+@custom-variant dark (&:where([data-theme="darkberry"] *, [data-theme="dark"] *, [data-theme="darkberry"], [data-theme="dark"]));
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Inter", ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+  --color-canvas-dark: #000000;
+  --color-canvas-light: #ffffff;
+  --color-surface-soft: #f4f4f4;
+  --color-surface-elevated: #16181a;
+  --color-ink: #191c1f;
+  --color-body: #1f2226;
+  --color-mute: #505a63;
+  --color-primary: #494fdf;
+  --color-primary-bright: #4f55f1;
+  --color-on-dark: #ffffff;
+  --color-on-dark-mute: rgba(255,255,255,0.72);
+  --color-hairline-light: #e2e2e7;
+  --color-hairline-dark: rgba(255,255,255,0.12);
+}
+
+:root {
+  color-scheme: light;
+}
+[data-theme="dark"], [data-theme="darkberry"] {
+  color-scheme: dark;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: #000000;
+  color: #ffffff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Design system: Revolut-inspired tokens */
+.btn {
+  border-radius: 9999px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+.card {
+  border-radius: 20px;
+}

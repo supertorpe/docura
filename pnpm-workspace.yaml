@@ -1,0 +1,6 @@
+allowBuilds:
+  esbuild: true
+  workerd: true
+minimumReleaseAge: 1440
+minimumReleaseAgeExclude:
+  - frutjam@2.4.1
