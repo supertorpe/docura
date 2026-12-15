@@ -44,6 +44,8 @@ vi.mock('../../services/camera.service', () => ({
   getTorchCapability: vi.fn(() => false),
   listVideoDevices: vi.fn(async (): Promise<any> => []),
   setTorch: vi.fn(async (): Promise<any> => undefined),
+  acquireCameraStream: vi.fn(async () => ({ getTracks: () => [], getVideoTracks: () => [] })),
+  attachStreamToVideo: vi.fn(async () => {}),
   startCamera: vi.fn(async () => ({ getTracks: () => [] })),
   stopCamera: vi.fn(),
 }))

@@ -22,7 +22,7 @@ vi.mock('../../services/db', () => ({
   getDraftsByIds: vi.fn(async () => []), getDocument: vi.fn(async () => null), putDocument: vi.fn(async () => {}), deletePersistedImage: mockDeletePersistedImage,
 }))
 vi.mock('../../services/document-detection.service', () => ({ preloadDetection: mockPreloadDetection }))
-vi.mock('../../services/camera.service', () => ({ captureFromVideo: vi.fn(), getTorchCapability: vi.fn(() => false), listVideoDevices: vi.fn(async () => []), setTorch: vi.fn(async () => {}), startCamera: vi.fn(async () => ({ getTracks: () => [] })), stopCamera: vi.fn() }))
+vi.mock('../../services/camera.service', () => ({ captureFromVideo: vi.fn(), getTorchCapability: vi.fn(() => false), listVideoDevices: vi.fn(async () => []), setTorch: vi.fn(async () => {}), acquireCameraStream: vi.fn(async () => ({ getTracks: () => [], getVideoTracks: () => [] })), attachStreamToVideo: vi.fn(async () => {}), startCamera: vi.fn(async () => ({ getTracks: () => [] })), stopCamera: vi.fn() }))
 vi.mock('../../services/document-actions', () => ({
   loadDocumentPages: vi.fn(async (): Promise<any> => []),
   removePageFromDocument: vi.fn(),

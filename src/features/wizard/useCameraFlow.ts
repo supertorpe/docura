@@ -1,5 +1,5 @@
 import { createSignal } from 'solid-js'
-import { captureFromVideo, getTorchCapability, listVideoDevices, setTorch, startCamera, stopCamera } from '../../services/camera.service'
+import { attachStreamToVideo, captureFromVideo, getTorchCapability, listVideoDevices, setTorch, acquireCameraStream, stopCamera } from '../../services/camera.service'
 import { cameraErrorMessageKey, originalImageFromBlob } from '../capture/captureImage'
 import type { OriginalImage } from '../../models/image'
 
@@ -30,24 +30,36 @@ export function createCameraFlow(opts: {
   }
 
   async function startCameraFlow(deviceId?: string) {
-    let video = opts.getVideoRef()
-    for (let i = 0; i < 10 && !video; i++) {
-      await new Promise((r) => setTimeout(r, 30))
-      video = opts.getVideoRef()
-    }
-    if (!video) return
     if (cameraStatus() === 'starting') return
     setCameraError(null)
     setCameraStatus('starting')
+    let next: MediaStream | null = null
     try {
+      // Request the media stream before awaiting UI/video readiness so mobile
+      // browsers treat it as part of the user gesture (Android may otherwise
+      // deny camera access without prompting).
+      next = await acquireCameraStream(deviceId)
       stopCamera(stream())
-      const next = await startCamera(video, deviceId)
+
+      let video = opts.getVideoRef()
+      for (let i = 0; i < 10 && !video; i++) {
+        await new Promise((r) => setTimeout(r, 30))
+        video = opts.getVideoRef()
+      }
+      if (!video) {
+        stopCamera(next)
+        setCameraStatus('idle')
+        return
+      }
+
+      await attachStreamToVideo(video, next)
       setStream(next)
       setCameraStatus('active')
       setCanTorch(getTorchCapability(next))
       setTorchOn(false)
       setDevices(await listVideoDevices())
     } catch (err) {
+      if (next) stopCamera(next)
       stopCurrentCamera()
       setCameraError(opts.t(cameraErrorMessageKey(err)))
     }
@@ -55,7 +67,7 @@ export function createCameraFlow(opts: {
 
   async function choosePhoto() {
     setCaptureMode('camera')
-    queueMicrotask(() => void startCameraFlow())
+    await startCameraFlow()
   }
 
   async function handleCapturePhoto() {

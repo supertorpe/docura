@@ -28,7 +28,7 @@ function namedError(name: string, message: string): Error {
   return err
 }
 
-export async function startCamera(video: HTMLVideoElement, deviceId?: string): Promise<MediaStream> {
+export async function acquireCameraStream(deviceId?: string): Promise<MediaStream> {
   if (!window.isSecureContext) {
     throw namedError('InsecureContextError', 'Camera requires HTTPS or localhost')
   }
@@ -61,22 +61,36 @@ export async function startCamera(video: HTMLVideoElement, deviceId?: string): P
         stream = null
         continue
       }
-      video.srcObject = stream
-      video.muted = true
-      video.setAttribute('playsinline', '')
-      await video.play()
-      await waitForVideo(video)
       return stream
     } catch (err) {
       lastErr = err
       if (stream) stopCamera(stream)
-      if (video.srcObject === stream) video.srcObject = null
     }
   }
 
   if (lastErr instanceof Error) throw lastErr
   if (lastErr && typeof lastErr === 'object' && 'name' in (lastErr as any)) throw lastErr
   throw namedError('UnsupportedError', 'Camera not supported')
+}
+
+export async function attachStreamToVideo(video: HTMLVideoElement, stream: MediaStream): Promise<void> {
+  video.srcObject = stream
+  video.muted = true
+  video.setAttribute('playsinline', '')
+  await video.play()
+  await waitForVideo(video)
+}
+
+export async function startCamera(video: HTMLVideoElement, deviceId?: string): Promise<MediaStream> {
+  const stream = await acquireCameraStream(deviceId)
+  try {
+    await attachStreamToVideo(video, stream)
+    return stream
+  } catch (err) {
+    stopCamera(stream)
+    if (video.srcObject === stream) video.srcObject = null
+    throw err
+  }
 }
 
 export function stopCamera(stream: MediaStream | null): void {
